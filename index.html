@@ -258,7 +258,8 @@ ul,ol{list-style:none}
 /* ---------- Approach ---------- */
 .lede{font-size:clamp(24px,2.8vw,34px);font-weight:500;line-height:1.55;letter-spacing:-.01em;max-width:28ch}
 .lede .soft{color:var(--fg-mute)}
-.pillars{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s-lg);border-top:1px solid var(--line);padding-top:var(--s-lg);margin-top:var(--s-lg)}
+.pillar p{max-width:34em}
+.pillars{display:grid;grid-template-columns:repeat(var(--cols,4),1fr);gap:var(--s-lg);border-top:1px solid var(--line);padding-top:var(--s-lg);margin-top:var(--s-lg)}
 .pillar h3{font-size:22px;font-weight:600;letter-spacing:-.01em;margin:var(--s-sm) 0 var(--s-xs)}
 .pillar p{color:var(--fg-soft);font-size:14px}
 
@@ -567,11 +568,29 @@ footer{padding:var(--s-lg) 0;border-top:1px solid var(--line)}
   </div>
 </section>
 
+<!-- ============ WHY MOVE ============ -->
+<section class="section" id="strengths">
+  <div class="container">
+    <div class="section-header rv">
+      <span class="caption index">03 — Why MOVE</span>
+      <p class="lede">懂拍，也懂經營。<span class="soft">我們同時站在品牌、創作者與觀眾的位置思考，</span>讓影片不只好看，還能被看見、被記住。</p>
+    </div>
+    <div class="pillars" style="--cols:3">
+      <div class="pillar rv"><span class="caption">01 / Media</span><h3>自媒體經營實戰</h3><p>從零經營超過十萬追蹤的「哇勒探吉」，每天面對選題、留存與非粉絲觸及，也承接業配、團購與授權。我們知道觀眾為什麼會回來看下一支。</p></div>
+      <div class="pillar rv"><span class="caption">02 / Strategy</span><h3>頻道診斷與選題</h3><p>接手既有頻道時，從定位、題材到呈現方式重新梳理。合作的室內設計頻道，已有屋主透過 YouTube 主動找上設計公司。</p></div>
+      <div class="pillar rv"><span class="caption">03 / Translate</span><h3>把專業說得好懂</h3><p>客變、防水、木地板、醫美保養、生命禮儀⋯⋯從專業資訊裡找出一般人真正在意的問題，再決定先說什麼、用什麼畫面說。</p></div>
+      <div class="pillar rv"><span class="caption">04 / Balance</span><h3>兼顧三方立場</h3><p>品牌想傳達什麼、創作者願意推薦什麼、觀眾想知道什麼，開拍前就先對齊；哪些放進影片、哪些留給文案或廣告版本，都事先安排。</p></div>
+      <div class="pillar rv"><span class="caption">05 / Presence</span><h3>專業人士的鏡頭形象</h3><p>結合服裝造型、商業攝影與人物拍攝經驗，引導沒有表演經驗的設計師、醫師與企業主，在鏡頭前自然、專業、值得信任。</p></div>
+      <div class="pillar rv"><span class="caption">06 / System</span><h3>有系統的製作</h3><p>一次規劃多支內容、一個場景拍足多種素材，搭配共用拍攝清單與後期分工，穩定產出，也守住每一支的品質。</p></div>
+    </div>
+  </div>
+</section>
+
 <!-- ============ WORKS ============ -->
 <section class="section" id="works">
   <div class="container">
     <div class="section-header rv">
-      <span class="caption index">03 — Works</span>
+      <span class="caption index">04 — Works</span>
       <div>
         <h2 class="h1">作品集</h2>
         <p>點縮圖即可在頁面上直接播放。</p>
@@ -608,7 +627,7 @@ footer{padding:var(--s-lg) 0;border-top:1px solid var(--line)}
 <section class="section" id="about" style="background:var(--bg-soft)">
   <div class="container">
     <div class="section-header rv">
-      <span class="caption index">04 — About</span>
+      <span class="caption index">05 — About</span>
       <h2 class="h1">關於我們</h2>
     </div>
     <div class="about-grid">
@@ -637,7 +656,7 @@ footer{padding:var(--s-lg) 0;border-top:1px solid var(--line)}
 <section class="section" id="workflow">
   <div class="container">
     <div class="section-header rv">
-      <span class="caption index">05 — Workflow</span>
+      <span class="caption index">06 — Workflow</span>
       <div>
         <h2 class="h1">合作流程</h2>
         <p>清楚的流程，讓每一次合作都在預期之內。</p>
@@ -661,7 +680,7 @@ footer{padding:var(--s-lg) 0;border-top:1px solid var(--line)}
 <section class="section" id="channels">
   <div class="container">
     <div class="section-header rv">
-      <span class="caption index">06 — Channels</span>
+      <span class="caption index">07 — Channels</span>
       <h2 class="h1">合作頻道</h2>
     </div>
     <ul class="channels rv" id="channel-list"></ul>
@@ -672,7 +691,7 @@ footer{padding:var(--s-lg) 0;border-top:1px solid var(--line)}
 <section class="section" id="contact" style="border-top:1px solid var(--line)">
   <div class="container">
     <div class="section-header rv">
-      <span class="caption index">07 — Contact</span>
+      <span class="caption index">08 — Contact</span>
       <div>
         <h2 class="contact-title">Let’s make<br>something move.</h2>
         <p style="margin-top:var(--s-md)">告訴我們你的想法，我們會在 2 個工作天內回覆，並提供初步的企劃方向與報價。</p>
