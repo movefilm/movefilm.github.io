@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://movefilm.github.io/sitemap.xml
