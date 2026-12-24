@@ -1,0 +1,23 @@
+name: build-assets
+# 手動執行，不會自己跑。換封面、加新的字之後再按一次就好。
+on:
+  workflow_dispatch:
+    inputs:
+      steps:
+        description: images fonts share
+        default: images fonts share
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q pillow fonttools brotli
+      - run: python tools/build_assets.py ${{ inputs.steps }}
+      - run: |
+          git config user.name github-actions
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add img font
+          git diff --cached --quiet && exit 0
+          git commit -qm "更新網站素材" && git pull -q --rebase && git push -q
