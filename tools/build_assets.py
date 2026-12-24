@@ -65,6 +65,8 @@ def images():
     def tall(code, url):
         im = Image.open(io.BytesIO(get(url))).convert('RGB')
         widths[code] = im.width
+        cut = round(im.width * spec['trim'].get(code, 0))   # 去掉封面邊緣的黑線、黑角
+        im = im.crop((cut, cut, im.width - cut, im.height - cut))
         big = cover(im, 1080, 1920)
         if big.width >= 900: save(big, IMG / f't/{code}-1080.webp', 74)
         save(cover(im, 540, 960), IMG / f't/{code}-540.webp', 76)
@@ -98,7 +100,8 @@ def images():
 
 def fonts():
     """網站上出現的每一個字，加上標點與英數。"""
-    text = ''.join(p.read_text('utf8') for p in [*ROOT.glob('*.html'), *ROOT.glob('*.js')])
+    draft = ROOT / 'next.html'                              # 有草稿頁時，以草稿頁為準
+    text = ''.join(p.read_text('utf8') for p in [*([draft] if draft.exists() else ROOT.glob('*.html')), *ROOT.glob('*.js')])
     text = re.sub(r'data:image/[^"]+', '', text)
     chars = {c for c in text if ord(c) >= 32} | {chr(c) for c in range(32, 127)} | set('　、。，．・：；！？「」『』（）《》〈〉【】—…⋯～％＋－×÷→↗←↓↑’“”‘｜／')
     FONT.mkdir(exist_ok=True)
