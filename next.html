@@ -255,7 +255,7 @@ footer{padding-block:36px;font-size:13.5px;color:var(--ink3)}
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 32px}
 
 /* ---------- 放大播放 ---------- */
-.th{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;background:transparent;color:var(--ink);overflow:hidden}
+.th{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;outline:0;background:transparent;color:var(--ink);overflow:hidden}
 .th::backdrop{background:none}
 .th-bg{position:absolute;inset:0;background:#fff}
 .th-in{position:relative;height:100%;overflow:auto;overscroll-behavior:contain;display:grid;grid-template-rows:auto 1fr auto;padding:22px max(24px,2.4vw)}
@@ -269,7 +269,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 3
 .th-mid{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:max(16px,2vw);padding-block:18px}
 .screen{position:relative;justify-self:center;width:min(100%,calc((100svh - 226px)*1.777778));aspect-ratio:16/9;border-radius:var(--r-card);transition:background .3s}
 .screen.live{background:#111}
-.screen.ig{width:min(100%,460px,calc((100svh - 410px)/1.25));aspect-ratio:auto;background:none}
+.screen.ig{width:min(100%,460px,calc((100svh - 424px)/1.25));aspect-ratio:auto;background:none}
 .screen.ig::before{content:"";position:absolute;inset:54px 0 auto;aspect-ratio:4/5;background:#000;opacity:0;transition:opacity .3s}
 .screen.ig.live::before{opacity:1}
 .poster{position:absolute;z-index:1;left:50%;top:0;height:100%;aspect-ratio:16/9;translate:-50% 0;object-fit:cover;border-radius:var(--r-card);transform-origin:0 0}
@@ -285,7 +285,23 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 3
 .film a{flex:none;height:64px;border-radius:7px;opacity:.45;transition:opacity .25s,box-shadow .25s}
 .film img{height:100%;width:auto;border-radius:inherit}
 .film a[aria-current]{opacity:1;box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--ink)}
+.film span{display:none}
 @media (hover:hover){.film a:hover{opacity:1}}
+/* 直式作品：畫面用滿整個高度，同組作品排到左下角 */
+@media (min-width:1180px){
+  .th.up .th-in{display:block;padding:0}
+  .th.up .th-bar,.th.up .th-foot{position:absolute;z-index:2;left:max(24px,2.4vw);right:max(24px,2.4vw);pointer-events:none}
+  .th.up .th-bar{top:22px}
+  .th.up .th-bar>*,.th.up .th-foot>*{pointer-events:auto}
+  .th.up .th-bar div{max-width:calc(50vw - 300px)}
+  .th.up .th-mid{min-height:100%;padding:24px max(24px,2.4vw)}
+  .th.up .screen.ig{width:min(480px,calc((100svh - 260px)/1.25))}
+  .th.up .th-foot{bottom:22px;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:18px 36px}
+  .th.up .film{grid-column:1;grid-row:1;justify-self:start;flex-wrap:wrap;width:calc(50vw - 300px);height:auto;max-height:calc(50svh - 144px);margin-left:-4px;overflow:auto}
+  .th.up .film.eps{width:266px}
+  .th.up .film.eps a{height:80px}
+  .th.up .th-foot .link{grid-row:2}
+}
 .toast{position:absolute;z-index:5;left:50%;bottom:84px;translate:-50% 0;padding:10px 20px;border-radius:999px;background:var(--ink);color:#fff;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s}
 .toast.show{opacity:1}
 html:has(.th[open]){overflow:hidden}
@@ -394,16 +410,23 @@ html:has(.th[open]){overflow:hidden}
   .acts .btn{flex:1 1 140px;padding-inline:18px}
 
   .th-in{display:block;padding:0 0 calc(24px + env(safe-area-inset-bottom))}
-  .th-bar{padding:14px 16px 12px 20px;order:0}
+  .th-bar{position:sticky;top:0;z-index:3;background:#fff;padding:14px 16px 12px 20px}
   .th-mid{display:block;padding:0;position:relative}
+  .th:not(.up) .th-mid{position:sticky;top:var(--bar,76px);z-index:2}   /* 往下選片時，影片留在上面繼續播 */
   .screen{width:100%;border-radius:0}
   .screen iframe,.poster{border-radius:0}
   .screen.ig{width:min(100%,calc((100svh - 250px)/1.25));margin-inline:auto}
   .th-nav{display:none}
   .th-foot{grid-template-columns:auto auto;justify-content:space-between;gap:14px 0;padding-top:18px;font-size:14.5px}
   .th-foot .link{padding-inline:20px}
-  .film{grid-row:2;grid-column:1/-1;height:112px;padding:4px 20px;scroll-padding-inline:20px}
-  .film a{height:104px}
+  .film{grid-row:2;grid-column:1/-1;display:block;height:auto;overflow:visible;padding:0 10px}
+  .film a{display:grid;grid-template-columns:68px minmax(0,1fr);align-items:center;gap:16px;height:auto;padding:10px;border-radius:16px;opacity:1}
+  .film a[aria-current]{background:var(--soft);box-shadow:none}
+  .film img{width:68px;height:68px;object-fit:cover;border-radius:10px}
+  .film img[height="16"]{object-position:50% 32%}
+  .film span{display:block;min-width:0}
+  .film b{display:block;font-size:15.5px;line-height:1.55;letter-spacing:.03em}
+  .film small{display:block;font-size:13.5px;line-height:1.6;color:var(--ink3)}
 }
 @media (max-width:359px){#menu a{padding-inline:8px;font-size:13px}}
 @media (prefers-reduced-motion:reduce){
@@ -554,7 +577,7 @@ html:has(.th[open]){overflow:hidden}
 
 <footer class="soft"><div class="wrap"><span>© <span id="yr">2026</span> 霂影像有限公司 MOVE Film Production</span></div></footer>
 
-<dialog class="th" id="th" aria-labelledby="th-t">
+<dialog class="th" id="th" aria-labelledby="th-t" tabindex="-1">
   <div class="th-bg"></div>
   <div class="th-in">
     <div class="th-bar">

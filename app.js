@@ -21,13 +21,13 @@ const pic = (w, sizes) => `<img class="wait" src="${file(w)}"${w.tall ? '' : ` s
 const card = (w, { cls = '', by = true, t = w.t, sizes = '(max-width:639px) 78vw, (max-width:1080px) 45vw, 30vw' } = {}) => `
   <a class="card ${w.tall ? 'tall' : 'wide'} ${cls}" href="#v=${w.id}"><span class="ph">${pic(w, sizes)}</span><b>${esc(t)}</b>${by ? `<small>${esc(w.c)}</small>` : ''}</a>`;
 
-/* 圖片載入後淡入；封面還沒準備好的新作品，先用 YouTube 縮圖 */
-document.addEventListener('load', e => e.target.classList?.remove('wait'), true);
+/* 圖片載入後淡入；封面還沒準備好的新作品，先用 YouTube 縮圖，再不行就留淺灰底 */
+document.addEventListener('load', e => { const i = e.target; if (i.tagName === 'IMG') { i.classList.remove('wait'); i.style.visibility = ''; } }, true);
 document.addEventListener('error', e => {
-  const i = e.target, w = i.dataset && book.get(i.dataset.id);
-  if (!w || i.dataset.miss) return;
-  i.dataset.miss = 1; i.removeAttribute('srcset');
-  if (w.yt) i.src = `https://i.ytimg.com/vi/${w.id}/hqdefault.jpg`;
+  const i = e.target; if (i.tagName !== 'IMG') return;
+  const w = book.get(i.dataset.id);
+  if (w?.yt && !i.dataset.miss) { i.dataset.miss = 1; i.removeAttribute('srcset'); i.src = `https://i.ytimg.com/vi/${w.id}/hqdefault.jpg`; }
+  else i.style.visibility = 'hidden';
 }, true);
 
 /* ---------- 滑塊跟隨：滑鼠移到哪滑到哪，離開回到目前項目 ---------- */
@@ -89,7 +89,7 @@ document.addEventListener('click', e => {
   const ones = () => phone.matches ? H.tall : H.wide, threes = () => phone.matches ? H.wides : H.talls;
   const isTall = () => (mode === 'one') === phone.matches;
   const ratio = glide($('#ratio'), () => btns, b => (b.dataset.r === 'tall') === isTall());
-  const ready = urls => Promise.race([Promise.all(urls.map(u => { const i = new Image(); i.src = u; return i.decode().catch(() => {}); })), wait(6000)]);
+  const ready = urls => Promise.race([Promise.all(urls.map(u => { const i = new Image(); i.src = u; return i.decode().then(() => true, () => false); })).then(a => a.every(Boolean)), wait(6000).then(() => false)]);
   const at = (list, i) => list[i % list.length];
 
   function label() {
@@ -114,13 +114,13 @@ document.addEventListener('click', e => {
     busy = true; clearTimeout(timer);
     if (to === 'three') {
       const ids = at(threes(), k), src = ids.map(id => file(book.get(id), 1));
-      await ready(src);
+      if (!await ready(src) && auto) { busy = false; k++; plan(); return; }
       panes.forEach((p, i) => { $('.tri', p).src = src[i]; });
       st.classList.remove('settled');
     } else {
       k++;
       const src = file(book.get(at(ones(), k)), 1);
-      await ready([src]);
+      if (!await ready([src]) && auto) { busy = false; plan(); return; }
       setOne(src); st.classList.remove('apart');
     }
     mode = to; st.dataset.mode = to; label();
@@ -277,14 +277,18 @@ const form = ref => `${SITE.contact} 你好，\n\n品牌／頻道：\n想拍的�
 const linkOf = w => w.yt ? `https://www.youtube.com/watch?v=${w.id}` : `https://www.instagram.com/reel/${w.id}/`;
 const inView = r => r.width && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
 
+/* 畫面上已經載好的圖直接拿來用，放大時不會先空白一下 */
+const shown = w => { const l = [...document.images].filter(i => i.complete && i.naturalWidth && i.currentSrc.includes(`/${w.id}-`)).map(i => i.currentSrc); return l.find(s => /-1(28|08)0\./.test(s)) || l[0]; };
 function fill(w) {
   cur = w;
   const name = w.ep ? `《${w.c}》${w.t}` : w.t;
   $('#th-t').textContent = name;
   $('#th-c').textContent = w.by || w.c;
+  th.style.setProperty('--bar', $('.th-bar', th).offsetHeight + 'px');
+  th.classList.toggle('up', !w.yt);
   scr.className = 'screen' + (w.yt ? '' : ' ig');
-  scr.style.height = w.yt ? '' : Math.round(scr.clientWidth * 1.25 + 184) + 'px';
-  scr.innerHTML = `<img class="poster${w.tall ? ' t' : ''}" src="${file(w)}" alt="">`;
+  scr.style.height = w.yt ? '' : Math.round(scr.clientWidth * 1.25 + 209) + 'px';
+  scr.innerHTML = `<img class="poster${w.tall ? ' t' : ''}" src="${shown(w) || file(w)}" alt="" data-id="${w.id}">`;
   const out = $('#th-out');
   out.href = linkOf(w); out.innerHTML = `在 ${w.yt ? 'YouTube' : 'Instagram'} 開啟 <i>↗</i>`;
   $('#th-mail').href = mail(`【合作洽詢】想拍像「${name}」這樣的影片`, form(linkOf(w)));
@@ -294,11 +298,12 @@ function fill(w) {
   const key = list.join();
   if (film.dataset.key !== key) {
     film.dataset.key = key; film.hidden = list.length < 2;
-    film.innerHTML = list.map(id => { const x = book.get(id); return `<a href="#v=${id}" aria-label="${esc(x.t)}"><img src="${file(x)}" alt="" loading="lazy" width="${x.tall ? 9 : 16}" height="${x.tall ? 16 : 9}" data-id="${id}"></a>`; }).join('');
+    film.classList.toggle('eps', list.every(id => book.get(id).ep));
+    film.innerHTML = list.map(id => { const x = book.get(id); return `<a href="#v=${id}" aria-label="${esc(x.t)}"><img src="${file(x)}" alt="" loading="lazy" width="${x.tall ? 9 : 16}" height="${x.tall ? 16 : 9}" data-id="${id}"><span><b>${esc(x.t)}</b><small>${esc(x.c)}</small></span></a>`; }).join('');
   }
   $$('a', film).forEach(a => a.toggleAttribute('aria-current', a.hash === '#v=' + w.id));
   const on = $('[aria-current]', film);
-  if (on) film.scrollTo({ left: on.offsetLeft - (film.clientWidth - on.offsetWidth) / 2, behavior: calm ? 'auto' : 'smooth' });
+  if (on) film.scrollTo({ left: on.offsetLeft - (film.clientWidth - on.offsetWidth) / 2, top: on.offsetTop - (film.clientHeight - on.offsetHeight) / 2, behavior: calm ? 'auto' : 'smooth' });
 }
 function play(w) {
   if (cur !== w || !th.open) return;
@@ -367,10 +372,17 @@ const swap = (id, d) => {
   if (moving || id === cur?.id) return;
   opener = $$(`a.card[href="#v=${id}"]`).find(a => a.offsetParent) || null;
   history.replaceState(history.state, '', '#v=' + id);
-  fill(book.get(id)); $('.th-in', th).scrollTop = 0;
+  const stay = phone.matches && cur.yt && book.get(id).yt;
+  fill(book.get(id)); if (!stay) $('.th-in', th).scrollTop = 0;
   if (!calm) $('.poster', scr).animate([{ opacity: 0, transform: `translateX(${d * 40}px)` }, { opacity: 1, transform: 'none' }], { duration: 360, easing: EASE });
   const w = cur; setTimeout(() => play(w), 380);
 };
+/* 滑過或碰到作品時，先跟影片網站連線，點下去比較快 */
+const warmed = new Set();
+document.addEventListener(mouse ? 'pointerover' : 'touchstart', e => {
+  const a = e.target.closest?.('a[href^="#v="]'), w = a && book.get(a.hash.slice(3)), href = w && (w.yt ? 'https://www.youtube-nocookie.com' : 'https://www.instagram.com');
+  if (href && !warmed.has(href)) { warmed.add(href); document.head.append(Object.assign(document.createElement('link'), { rel: 'preconnect', href })); }
+}, { passive: true });
 document.addEventListener('click', e => {
   const a = e.target.closest('a[href^="#v="]');
   if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
@@ -394,6 +406,9 @@ $('#th-x').onclick = leave;
 $('.prev', th).onclick = () => turn(-1);
 $('.next', th).onclick = () => turn(1);
 th.addEventListener('cancel', e => { e.preventDefault(); leave(); });
+/* 點旁邊的空白處也能關；滑鼠離開影片後，鍵盤的 Esc 和左右鍵還給網頁 */
+th.addEventListener('click', e => { if (mouse && e.target.matches('.th-in,.th-bar,.th-mid,.th-foot')) leave(); });
+th.addEventListener('pointerover', () => { if (document.activeElement?.tagName === 'IFRAME') th.focus({ preventScroll: true }); });
 th.addEventListener('keydown', e => { if (e.key === 'ArrowRight') turn(1); if (e.key === 'ArrowLeft') turn(-1); });
 addEventListener('popstate', () => { pushed = false; const m = location.hash.match(/^#v=(.+)/); if (m && book.has(m[1])) { if (cur?.id !== m[1]) open(m[1]); } else shut(); });
 $('#th-share').onclick = async () => {
