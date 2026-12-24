@@ -1,5 +1,5 @@
 /* 霂影像官網：互動。作品與聯絡資料請改 site.js */
-(() => {
+(async () => {
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = t => String(t || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -16,17 +16,22 @@ const num = '零一二三四五六七八九十';
 const drama = SITE.drama.map(s => s.ep.map((id, i) => ({ id, tall: 1, t: `第${num[i + 1] || i + 1}話${s.sub[i] ? '　' + s.sub[i] : ''}`, c: s.name, by: s.c, ep: 1 })));
 const all = [...long, ...event, ...short, ...drama.flat()], book = new Map(all.map(w => [w.id, w]));
 
-const file = (w, big) => w.tall ? `img/t/${w.id}-${big ? 1080 : 540}.webp` : `img/w/${w.id}-${big ? 1280 : 800}.webp`;
+/* 新瀏覽器用 AVIF（檔案小很多），舊的用 WebP */
+const type = await new Promise(r => { const i = new Image(); i.onload = i.onerror = () => r(i.width === 2 ? 'avif' : 'webp'); i.src = 'data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUEAAADrbWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAAAAAAAOcGl0bQAAAAAAAQAAAB5pbG9jAAAAAEQAAAEAAQAAAAEAAAETAAAAHwAAAChpaW5mAAAAAAABAAAAGmluZmUCAAAAAAEAAGF2MDFDb2xvcgAAAABqaXBycAAAAEtpcGNvAAAAFGlzcGUAAAAAAAAAAgAAAAIAAAAQcGl4aQAAAAADCAgIAAAADGF2MUOBIAAAAAAAE2NvbHJuY2x4AAEADQAGgAAAABdpcG1hAAAAAAAAAAEAAQQBAoMEAAAAJ21kYXQSAAoHOAA2kBDQaTISHEJi5OmmmmFgAACQNY48fRdQ'; });
+const file = (w, big) => (w.tall ? `img/t/${w.id}-${big ? 1080 : 540}.` : `img/w/${w.id}-${big ? 1280 : 800}.`) + type;
+const blur = w => window.LQ?.[w.id] ? ` style="background-image:url(data:image/webp;base64,${LQ[w.id]})"` : '';
 const pic = (w, sizes) => `<img class="wait" src="${file(w)}"${w.tall ? '' : ` srcset="${file(w)} 800w, ${file(w, 1)} 1280w" sizes="${sizes}"`} alt="" loading="lazy" decoding="async" data-id="${w.id}">`;
-const card = (w, { cls = '', by = true, t = w.t, sizes = '(max-width:639px) 78vw, (max-width:1080px) 45vw, 30vw' } = {}) => `
-  <a class="card ${w.tall ? 'tall' : 'wide'} ${cls}" href="#v=${w.id}"><span class="ph">${pic(w, sizes)}</span><b>${esc(t)}</b>${by ? `<small>${esc(w.c)}</small>` : ''}</a>`;
+const card = (w, { cls = '', by = true, t = w.t, sizes = '(max-width:639px) 60vw, (max-width:1080px) 42vw, 27vw' } = {}) => `
+  <a class="card ${w.tall ? 'tall' : 'wide'} ${cls}" href="#v=${w.id}"><span class="ph"${blur(w)}>${pic(w, sizes)}</span><b>${esc(t)}</b>${by ? `<small>${esc(w.c)}</small>` : ''}</a>`;
 
-/* 圖片載入後淡入；封面還沒準備好的新作品，先用 YouTube 縮圖，再不行就留淺灰底 */
+/* 圖片載入後淡入。找不到封面時依序改試 WebP、YouTube 縮圖，都沒有就留淺灰底 */
 document.addEventListener('load', e => { const i = e.target; if (i.tagName === 'IMG') { i.classList.remove('wait'); i.style.visibility = ''; } }, true);
 document.addEventListener('error', e => {
   const i = e.target; if (i.tagName !== 'IMG') return;
-  const w = book.get(i.dataset.id);
-  if (w?.yt && !i.dataset.miss) { i.dataset.miss = 1; i.removeAttribute('srcset'); i.src = `https://i.ytimg.com/vi/${w.id}/hqdefault.jpg`; }
+  const w = book.get(i.dataset.id), n = i.dataset.miss = +(i.dataset.miss || 0) + 1;
+  i.removeAttribute('srcset');
+  if (w && n === 1 && type === 'avif') i.src = file(w).replace('.avif', '.webp');
+  else if (w?.yt && n < 3) i.src = `https://i.ytimg.com/vi/${w.id}/hqdefault.jpg`;
   else i.style.visibility = 'hidden';
 }, true);
 
@@ -130,7 +135,7 @@ document.addEventListener('click', e => {
   }
   function setOne(src) {
     panes.forEach(p => { $('.one', p).src = src; });
-    $('source', base).srcset = src; $('img', base).src = src;
+    $$('source', base).forEach(s => s.remove()); $('img', base).src = src;
   }
   function plan(ms) {
     clearTimeout(timer);
@@ -138,7 +143,9 @@ document.addEventListener('click', e => {
   }
   function start() {
     k = 0; mode = 'one'; st.dataset.mode = 'one'; st.classList.add('settled'); st.classList.remove('apart');
-    setOne(file(book.get(at(ones(), 0)), 1)); label(); plan(1900);
+    const now = $('img', base).currentSrc, src = file(book.get(at(ones(), 0)), 1);
+    if (now.endsWith(src)) panes.forEach(p => { $('.one', p).src = now; }); else setOne(src);   /* 首屏那張已經在載了，不重抓 */
+    label(); plan(1900);
   }
   start();
   phone.addEventListener('change', start);
@@ -188,7 +195,7 @@ long.filter(w => !w.cat).forEach(w => groups.set(w.c, [...(groups.get(w.c) || []
 
 const draw = {
   pick(el) {
-    el.innerHTML = `<div class="picks" data-list>${SITE.picks.map(r => `<div class="row">${r.map(id => card(book.get(id), { sizes: '(max-width:639px) 100vw, 60vw' })).join('')}</div>`).join('')}</div>
+    el.innerHTML = `<div class="picks" data-list>${SITE.picks.map(r => `<div class="row">${r.map(id => card(book.get(id), { sizes: '(max-width:639px) 66vw, 52vw' })).join('')}</div>`).join('')}</div>
       <p class="end"><button class="link" type="button" data-tab="long">看全部 ${all.length} 支作品 <i>→</i></button></p>`;
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
     $$('.card', el).forEach(c => io.observe(c));

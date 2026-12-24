@@ -7,7 +7,9 @@
    加一支短影音 → 在 short 最上面加一行
      { id: "IG 網址 reel/ 後面那串代碼", t: "品牌或主題", c: "創作者" }
 
-   封面圖放在 img/w（橫式）和 img/t（直式），檔名就是影片代碼
+   封面：加完之後到 GitHub → Actions → build-assets → Run workflow，
+   長片會自動抓影片裡的畫面當封面（想換張，改 tools/assets.json 的 1、2、3）。
+   短影音的封面要自己放：img/t/代碼-540.webp，540×960
    ============================================================ */
 const SITE = {
   email: "rick58460012@gmail.com",
