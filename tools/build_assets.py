@@ -8,7 +8,7 @@
 """
 import base64, functools, html, http.server, io, json, pathlib, re, shutil, subprocess, sys, tempfile, threading, urllib.request
 from concurrent.futures import ThreadPoolExecutor
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageFilter
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 IMG, FONT = ROOT / 'img', ROOT / 'font'
@@ -196,21 +196,21 @@ def fonts():
     (FONT / 'genyo.css').write_text('\n'.join(css) + '\n')
 
 
-def share():
+def shoot(page, w, h):
     chrome = shutil.which('google-chrome') or shutil.which('chromium')
     with tempfile.TemporaryDirectory() as tmp:
-        png = pathlib.Path(tmp) / 'og.png'
+        png = pathlib.Path(tmp) / 'shot.png'
         subprocess.run([chrome, '--headless=new', '--no-sandbox', '--hide-scrollbars', '--allow-file-access-from-files', '--virtual-time-budget=4000',
-                        '--window-size=1200,630', f'--screenshot={png}', (ROOT / 'tools/og.html').as_uri()], check=True, stderr=subprocess.DEVNULL)
-        Image.open(png).convert('RGB').crop((0, 0, 1200, 630)).save(IMG / 'og.jpg', quality=86, optimize=True, progressive=True)
-    for size in (180, 512):                                 # 圖示：一個 16:9，剛好是三個 9:16
-        k = 4; S = size * k
-        im = Image.new('RGB', (S, S), '#ffffff'); d = ImageDraw.Draw(im)
-        W = S * .64; H = W * 9 / 16; w = W * 81 / 256; g = W * 13 / 512
-        for i in range(3):
-            x, y = (S - W) / 2 + i * (w + g), (S - H) / 2
-            d.rounded_rectangle((x, y, x + w, y + H), radius=W * .03, fill='#232323')
-        im.resize((size, size), Image.LANCZOS).save(IMG / f'icon-{size}.png', optimize=True)
+                        f'--window-size={w},{h}', f'--screenshot={png}', (ROOT / page).as_uri()], check=True, stderr=subprocess.DEVNULL)
+        return Image.open(png).convert('RGB').crop((0, 0, w, h))
+
+
+def share():
+    """分享預覽圖，以及手機桌面和搜尋結果用的圖示。瀏覽器頁籤的 favicon.ico 是識別檔裡的「霂」字版，不從這裡產生。"""
+    shoot('tools/og.html', 1200, 630).save(IMG / 'og.jpg', quality=86, optimize=True, progressive=True)
+    icon = shoot('tools/icon.html', 1024, 1024)
+    for size in (180, 512):
+        icon.resize((size, size), Image.LANCZOS).save(IMG / f'icon-{size}.png', optimize=True)
     print('分享圖與圖示完成')
 
 
