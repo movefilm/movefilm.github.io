@@ -206,7 +206,7 @@ def shoot(page, w, h):
 
 
 def share():
-    """分享預覽圖，以及手機桌面和搜尋結果用的圖示。瀏覽器頁籤的 favicon.ico 是識別檔裡的「霂」字版，不從這裡產生。"""
+    """分享預覽圖，以及手機桌面和搜尋結果用的圖示。瀏覽器頁籤的 favicon.ico 另外放大製作，不從這裡產生。"""
     shoot('tools/og.html', 1200, 630).save(IMG / 'og.jpg', quality=86, optimize=True, progressive=True)
     icon = shoot('tools/icon.html', 1024, 1024)
     for size in (180, 512):
